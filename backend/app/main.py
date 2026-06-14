@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import models
+from . import models, schemas
 from .database import Base, engine, get_db
 
 load_dotenv()
@@ -29,3 +29,15 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.get("/tasks", response_model=list[schemas.TaskOut])
+def list_tasks(db: Session = Depends(get_db)):
+    return db.scalars(select(models.Task).order_by(models.Task.id)).all()
+
+@app.post("/tasks", response_model=schemas.TaskOut, status_code=status.HTTP_201_CREATED)
+def create_task(payload: schemas.TaskCreate, db: Session = Depends(get_db)):
+    task = models.Task(title=payload.title, description=payload.description)
+    db.add(task)
+    db.commit()
+    db.refresh(task)
+    return task

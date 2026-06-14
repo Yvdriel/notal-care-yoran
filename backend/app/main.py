@@ -37,7 +37,7 @@ def _first_or_fail(db: Session, task_id: int) -> models.Task:
 
 @app.get("/tasks", response_model=list[schemas.TaskOut])
 def list_tasks(db: Session = Depends(get_db)):
-    return db.scalars(select(models.Task).order_by(models.Task.id)).all()
+    return db.scalars(select(models.Task).order_by(models.Task.id.desc())).all()
 
 @app.post("/tasks", response_model=schemas.TaskOut, status_code=status.HTTP_201_CREATED)
 def create_task(payload: schemas.TaskCreate, db: Session = Depends(get_db)):

@@ -31,7 +31,7 @@ export function useTodos() {
   // Waits for the server-assigned id, then appends. Throws so the form can show a 422.
   const create = useCallback(async ({ title, description }) => {
     const created = await api.createTask({ title, description });
-    setTodos((prev) => [...prev, created]);
+    setTodos((prev) => [created, ...prev]);
   }, []);
 
   const toggle = useCallback(

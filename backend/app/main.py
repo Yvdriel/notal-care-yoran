@@ -20,7 +20,7 @@ app = FastAPI(title="Task list API")
 # Allowed origins from .env (CORS_ORIGINS, comma-separated)
 allow_origins = [
     o.strip()
-    for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+    for o in os.getenv("CORS_ORIGINS", "http://localhost:5174").split(",")
     if o.strip()
 ]
 app.add_middleware(

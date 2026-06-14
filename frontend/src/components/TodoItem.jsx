@@ -39,7 +39,7 @@ export default function TodoItem({ todo, onToggle, onDelete }) {
             variant="ghost"
             size="icon-sm"
             aria-label="Delete todo"
-            className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+            className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 mr-2"
           >
             <Trash2Icon />
           </Button>

@@ -1,5 +1,4 @@
 import os
-from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, status
@@ -30,6 +29,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+def _first_or_fail(db: Session, task_id: int) -> models.Task:
+    task = db.get(models.Task, task_id)
+    if task is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Task not found")
+    return task
+
 @app.get("/tasks", response_model=list[schemas.TaskOut])
 def list_tasks(db: Session = Depends(get_db)):
     return db.scalars(select(models.Task).order_by(models.Task.id)).all()
@@ -41,3 +46,21 @@ def create_task(payload: schemas.TaskCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(task)
     return task
+
+@app.patch("/tasks/{task_id}", response_model=schemas.TaskOut)
+def update_task(
+    task_id: int, payload: schemas.TaskUpdate, db: Session = Depends(get_db)
+):
+    task = _first_or_fail(db, task_id)
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        setattr(task, field, value)
+    db.commit()
+    db.refresh(task)
+    return task
+
+
+@app.delete("/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_task(task_id: int, db: Session = Depends(get_db)):
+    task = _first_or_fail(db, task_id)
+    db.delete(task)
+    db.commit()

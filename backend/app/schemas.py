@@ -29,3 +29,13 @@ class TaskCreate(BaseModel):
             return None
         v = v.strip()
         return v or None
+
+class TaskUpdate(BaseModel):
+    title: str | None = Field(default=None, max_length=255)
+    description: str | None = None
+    done: bool | None = None
+
+    @field_validator("title")
+    @classmethod
+    def _check_title(cls, v: str | None) -> str | None:
+        return None if v is None else _strip_nonempty(v)
